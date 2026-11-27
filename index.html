@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+ <title>Gospel of John Bible Quizzing Review & Stopwatch</title>
+ <style>
+ :root {
+ --bg-primary: #0f172a;
+ --bg-secondary: #1e293b;
+ --bg-card: #334155;
+ --accent: #38bdf8;
+ --accent-hover: #0ea5e9;
+ --text-main: #f8fafc;
+ --text-muted: #94a3b8;
+ --border: #475569;
+ --success: #22c55e;
+ --danger: #ef4444;
+ --warning: #f59e0b;
+ --purple: #a855f7;
+ }
+ * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+ body { background-color: var(--bg-primary); color: var(--text-main); min-height: 100dvh; min-height: -webkit-fill-available; display: flex; flex-direction: column; overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom); }
+ header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background-color: var(--bg-secondary); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; padding-top: max(12px, env(safe-area-inset-top)); }
+ h1 { font-size: 1.05rem; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+ .header-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+ .btn { background-color: var(--accent); color: var(--bg-primary); border: none; padding: 8px 14px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: background 0.2s, transform 0.1s; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; }
+ .btn:hover { background-color: var(--accent-hover); }
+ .btn:active { transform: scale(0.96); }
+ .btn-secondary { background-color: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+ .btn-secondary:hover { background-color: #475569; }
+ .btn-danger { background-color: var(--danger); color: white; }
+ .btn-danger:hover { background-color: #dc2626; }
+ .btn-warning { background-color: var(--warning); color: #0f172a; }
+ .btn-warning:hover { background-color: #d97706; }
+
+ .main-container { display: flex; flex: 1; height: calc(100dvh - 58px); }
+ @media(max-width: 950px) { 
+   .main-container { flex-direction: column; height: auto; overflow-y: auto; } 
+ }
+
+ /* Left Mistakes Panel */
+ .mistakes-panel {
+   width: 240px;
+   background-color: var(--bg-secondary);
+   border-right: 1px solid var(--border);
+   padding: 16px;
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   overflow-y: auto;
+ }
+ .mistakes-panel.hidden { display: none; }
+ @media(max-width: 950px) {
+   .mistakes-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 160px; }
+ }
+ .mistakes-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   font-size: 0.85rem;
+   font-weight: 700;
+   color: var(--warning);
+   text-transform: uppercase;
+   letter-spacing: 0.5px;
+   border-bottom: 1px solid var(--border);
+   padding-bottom: 8px;
+ }
+ .mistakes-list {
+   list-style: none;
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+ }
+ .mistakes-list li {
+   background: var(--bg-card);
+   border: 1px solid var(--border);
+   border-left: 3px solid var(--warning);
+   padding: 6px 10px;
+   border-radius: 6px;
+   font-size: 0.9rem;
+   font-weight: 600;
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+ }
+
+ /* Center Generator Panel */
+ .generator-panel { flex: 1; display: flex; flex-direction: column; padding: 16px; justify-content: space-between; align-items: center; text-align: center; gap: 16px; }
+ .controls-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; background: var(--bg-secondary); padding: 12px; border-radius: 12px; border: 1px solid var(--border); width: 100%; max-width: 820px; }
+ .control-group { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 110px; }
+ .control-group label { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+ select, input { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 0.95rem; outline: none; width: 100%; }
+ select { -webkit-appearance: menulist; appearance: menulist; background-color: var(--bg-card); color: var(--text-main); }
+ option { background-color: var(--bg-secondary); color: var(--text-main); padding: 8px; }
+ select:focus, input:focus { border-color: var(--accent); }
+
+ /* Three-Verse Display Stage */
+ .display-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; margin: 5px 0; position: relative; }
+ .verse-carousel {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: clamp(12px, 3vw, 36px);
+   width: 100%;
+   max-width: 850px;
+   padding: 0 8px;
+ }
+ .side-verse {
+   flex: 1;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   opacity: 0.45;
+   transition: opacity 0.2s ease, transform 0.2s ease;
+   min-width: 75px;
+   user-select: none;
+ }
+ .side-verse-label {
+   font-size: 0.65rem;
+   text-transform: uppercase;
+   letter-spacing: 0.8px;
+   color: var(--text-muted);
+   margin-bottom: 4px;
+   font-weight: 700;
+ }
+ .side-verse-val {
+   font-size: clamp(1.35rem, 4.5vw, 2.5rem);
+   font-weight: 700;
+   color: var(--text-muted);
+   letter-spacing: -0.5px;
+ }
+ .center-verse-wrap {
+   flex: 2;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+ }
+ .review-badge {
+   padding: 3px 10px;
+   border-radius: 999px;
+   font-size: 0.78rem;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.5px;
+   margin-bottom: 6px;
+   display: none;
+ }
+ .review-badge.visible {
+   display: inline-block;
+ }
+ .review-badge.mistake {
+   background-color: rgba(245, 158, 11, 0.18);
+   color: var(--warning);
+   border: 1px solid var(--warning);
+ }
+ .review-badge.slow {
+   background-color: rgba(168, 85, 247, 0.18);
+   color: var(--purple);
+   border: 1px solid var(--purple);
+ }
+ #verseDisplay { font-size: clamp(3.2rem, 13vw, 6.8rem); font-weight: 800; color: var(--text-main); letter-spacing: -2px; line-height: 1.05; text-shadow: 0 4px 20px rgba(56, 189, 248, 0.15); transition: transform 0.08s ease; }
+ #verseDisplay.pop { transform: scale(1.05); color: var(--accent); }
+ #verseDisplay.mistake-flash { color: var(--warning); transform: scale(1.04); }
+ .sub-verse-info { font-size: 0.95rem; color: var(--text-muted); margin-top: 10px; min-height: 1.5rem; }
+
+ .action-row { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; }
+ .button-pair { display: flex; gap: 10px; width: 100%; }
+ .btn-generate { background-color: var(--success); color: white; font-size: 1.25rem; padding: 16px; flex: 3; border-radius: 12px; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3); font-weight: 700; letter-spacing: 0.5px; min-height: 54px; }
+ .btn-generate:hover { background-color: #16a34a; }
+ .btn-mistake { background-color: var(--warning); color: #0f172a; font-size: 0.95rem; padding: 16px 10px; flex: 1; border-radius: 12px; font-weight: 700; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25); min-height: 54px; }
+ .btn-mistake:hover { background-color: #d97706; }
+ .keyboard-hint { font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; }
+ .keycap { background: var(--bg-card); border: 1px solid var(--border); border-bottom-width: 2px; padding: 2px 5px; border-radius: 4px; font-family: monospace; font-size: 0.7rem; color: var(--text-main); }
+ @media(max-width: 600px) { .keyboard-hint { display: none; } }
+
+ /* Right Stopwatch Panel */
+ .stopwatch-panel { width: 360px; background-color: var(--bg-secondary); padding: 16px; display: flex; flex-direction: column; gap: 16px; border-left: 1px solid var(--border); overflow-y: auto; }
+ .stopwatch-panel.hidden { display: none; }
+ @media(max-width: 950px) { .stopwatch-panel { width: 100%; border-left: none; border-top: 1px solid var(--border); } }
+ .stopwatch-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+ .stopwatch-title { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+ #stopwatchDisplay { font-size: 2.5rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); letter-spacing: 1px; }
+ #paceDisplay { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; font-weight: 600; min-height: 1.2rem; }
+ .stopwatch-controls { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+ .sheet-tracker-section { display: flex; flex-direction: column; gap: 8px; }
+ .sheet-tracker-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+ .tracker-table-container { overflow-x: auto; max-height: 260px; border: 1px solid var(--border); border-radius: 8px; -webkit-overflow-scrolling: touch; }
+ table { width: 100%; border-collapse: collapse; font-size: 0.75rem; text-align: left; }
+ th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+ th { background: var(--bg-card); position: sticky; top: 0; z-index: 2; color: var(--text-main); font-weight: 600; }
+ tr:hover { background: rgba(56, 189, 248, 0.05); }
+ .tracker-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+ .sync-status { font-size: 0.75rem; color: var(--success); min-height: 1rem; }
+
+ /* Analytics / Timing Graph Modal */
+ .modal-overlay {
+   position: fixed;
+   inset: 0;
+   background: rgba(15, 23, 42, 0.85);
+   backdrop-filter: blur(4px);
+   display: none;
+   align-items: center;
+   justify-content: center;
+   z-index: 1000;
+   padding: 16px;
+ }
+ .modal-overlay.open {
+   display: flex;
+ }
+ .modal-card {
+   background: var(--bg-secondary);
+   border: 1px solid var(--border);
+   border-radius: 16px;
+   width: 100%;
+   max-width: 780px;
+   max-height: 90dvh;
+   overflow-y: auto;
+   padding: 20px;
+   display: flex;
+   flex-direction: column;
+   gap: 16px;
+   box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+ }
+ .modal-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   border-bottom: 1px solid var(--border);
+   padding-bottom: 12px;
+ }
+ .modal-header h2 {
+   font-size: 1.15rem;
+   color: var(--accent);
+ }
+ .stats-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+   gap: 10px;
+ }
+ .stat-box {
+   background: var(--bg-card);
+   border: 1px solid var(--border);
+   border-radius: 10px;
+   padding: 12px;
+   text-align: center;
+ }
+ .stat-box-label {
+   font-size: 0.7rem;
+   text-transform: uppercase;
+   color: var(--text-muted);
+   font-weight: 700;
+   margin-bottom: 4px;
+ }
+ .stat-box-val {
+   font-size: 1.25rem;
+   font-weight: 800;
+   color: var(--text-main);
+ }
+ .pacing-insight {
+   background: rgba(56, 189, 248, 0.1);
+   border: 1px solid rgba(56, 189, 248, 0.35);
+   border-radius: 10px;
+   padding: 12px 14px;
+   font-size: 0.88rem;
+   line-height: 1.45;
+   color: var(--text-main);
+ }
+ .chart-container {
+   background: var(--bg-primary);
+   border: 1px solid var(--border);
+   border-radius: 10px;
+   padding: 12px;
+   width: 100%;
+   overflow-x: auto;
+ }
+ #timingChartCanvas {
+   width: 100%;
+   height: 230px;
+   display: block;
+ }
+ .slowest-list {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+ }
+ .slowest-pill {
+   background: var(--bg-card);
+   border: 1px solid var(--border);
+   border-left: 3px solid var(--danger);
+   border-radius: 6px;
+   padding: 6px 10px;
+   font-size: 0.82rem;
+   font-weight: 600;
+ }
+ </style>
+</head>
+<body>
+ <header>
+ <h1>John Bible Quizzing Review & Stopwatch</h1>
+ <div class="header-controls">
+ <button class="btn btn-secondary" id="openClub500Btn" style="background-color: var(--purple); color: white;">Club 500 Info</button>
+ <button class="btn btn-secondary" id="viewStatsBtn">Response Graph</button>
+ <button class="btn btn-secondary" id="toggleRightPanelBtn">Hide Panel</button>
+ <button class="btn btn-danger" id="resetBtn">Reset Round</button>
+ <a href="https://docs.google.com/spreadsheets/d/1qE-zmesG6CsWkfWXc4dBlBwGq2ed1I9h-jymORf9KyE/edit" target="_blank" class="btn">Open Google Sheet</a>
+ </div>
+ </header>
+ <div class="main-container">
+ <!-- Left Panel: Mistake Tracker -->
+ <aside class="mistakes-panel hidden" id="mistakesPanel">
+ <div class="mistakes-header">
+ <span>Mistakes (<span id="mistakeCount">0</span>)</span>
+ <button class="btn" id="copyMistakesBtn" style="padding: 3px 8px; font-size: 0.7rem;">Copy</button>
+ </div>
+ <ul class="mistakes-list" id="mistakesList"></ul>
+ </aside>
+
+ <!-- Center Panel: Verse Generator -->
+ <div class="generator-panel">
+ <div class="controls-row">
+ <div class="control-group">
+ <label for="sourceMode">Source Mode</label>
+ <select id="sourceMode">
+ <option value="text" selected>Text (All Verses)</option>
+ <option value="club500">Club 500 (499 Verses)</option>
+ </select>
+ </div>
+ <div class="control-group">
+ <label for="startChapter">Chapter / Start</label>
+ <select id="startChapter">
+ <option value="1">John 1 (51v)</option>
+ <option value="2">John 2 (25v)</option>
+ <option value="3">John 3 (36v)</option>
+ <option value="4">John 4 (54v)</option>
+ <option value="5">John 5 (46v (no v.4))</option>
+ <option value="6">John 6 (71v)</option>
+ <option value="7">John 7 (53v)</option>
+ <option value="8">John 8 (59v)</option>
+ <option value="9">John 9 (41v)</option>
+ <option value="10">John 10 (42v)</option>
+ <option value="11">John 11 (57v)</option>
+ <option value="12">John 12 (50v)</option>
+ <option value="13">John 13 (38v)</option>
+ <option value="14">John 14 (31v)</option>
+ <option value="15">John 15 (27v)</option>
+ <option value="16">John 16 (33v)</option>
+ <option value="17">John 17 (26v)</option>
+ <option value="18">John 18 (40v)</option>
+ <option value="19">John 19 (42v)</option>
+ <option value="20">John 20 (31v)</option>
+ <option value="21">John 21 (25v)</option>
+ </select>
+ </div>
+ <div class="control-group">
+ <label for="endChapter">End Chapter</label>
+ <select id="endChapter">
+ <option value="1">John 1 (51v)</option>
+ <option value="2">John 2 (25v)</option>
+ <option value="3">John 3 (36v)</option>
+ <option value="4">John 4 (54v)</option>
+ <option value="5">John 5 (46v (no v.4))</option>
+ <option value="6">John 6 (71v)</option>
+ <option value="7">John 7 (53v)</option>
+ <option value="8">John 8 (59v)</option>
+ <option value="9">John 9 (41v)</option>
+ <option value="10">John 10 (42v)</option>
+ <option value="11">John 11 (57v)</option>
+ <option value="12">John 12 (50v)</option>
+ <option value="13">John 13 (38v)</option>
+ <option value="14">John 14 (31v)</option>
+ <option value="15">John 15 (27v)</option>
+ <option value="16">John 16 (33v)</option>
+ <option value="17">John 17 (26v)</option>
+ <option value="18">John 18 (40v)</option>
+ <option value="19">John 19 (42v)</option>
+ <option value="20">John 20 (31v)</option>
+ <option value="21">John 21 (25v)</option>
+ </select>
+ </div>
+ <div class="control-group">
+ <label for="reviewType">Review Type</label>
+ <select id="reviewType">
+ <option value="random">Random</option>
+ <option value="forward">Forward</option>
+ <option value="backward">Backward</option>
+ <option value="crossforward">Cross-Chapter Forward</option>
+ <option value="evenodd">Odd / Even Split</option>
+ <option value="fives">By Fives</option>
+ <option value="firstlast">First / Last</option>
+ </select>
+ </div>
+ </div>
+ <div class="display-stage">
+ <div class="verse-carousel">
+ <div class="side-verse" id="prevVerseBox">
+ <div class="side-verse-label">Previous</div>
+ <div class="side-verse-val" id="prevVerseDisplay">-</div>
+ </div>
+ <div class="center-verse-wrap">
+ <div class="review-badge" id="reviewBadge">Mistake Review</div>
+ <div id="verseDisplay">1:1</div>
+ </div>
+ <div class="side-verse" id="nextVerseBox">
+ <div class="side-verse-label">Up Next</div>
+ <div class="side-verse-val" id="nextVerseDisplay">1:2</div>
+ </div>
+ </div>
+ <div class="sub-verse-info" id="subVerseInfo">Select chapter &amp; press Next</div>
+ </div>
+ <div class="action-row">
+ <div class="button-pair">
+ <button class="btn btn-generate" id="generateBtn">NEXT</button>
+ <button class="btn btn-mistake" id="mistakeBtn" title="Mark current verse as mistake (Shortcut: B)">Mistake (B)</button>
+ </div>
+ <div class="keyboard-hint">
+ <span><span class="keycap">Space</span> Next</span> &bull; 
+ <span><span class="keycap">N</span> Start/Stop Timer</span> &bull; 
+ <span><span class="keycap">B</span> Mark Mistake</span> &bull; 
+ <span><span class="keycap">Enter</span> Reset</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- Right Stopwatch Panel -->
+ <div class="stopwatch-panel" id="rightPanel">
+ <div class="stopwatch-box">
+ <div class="stopwatch-title">Session Stopwatch</div>
+ <div id="stopwatchDisplay">00:00.000</div>
+ <div id="paceDisplay">0.00 verses / sec</div>
+ <div class="stopwatch-controls">
+ <button class="btn" id="swToggleBtn" style="padding: 6px 14px; font-size: 0.8rem;">Start / Stop (N)</button>
+ <button class="btn btn-danger" id="swResetBtn" style="padding: 6px 14px; font-size: 0.8rem;">Reset Clock</button>
+ </div>
+ </div>
+ <div class="sheet-tracker-section">
+ <div class="sheet-tracker-header">
+ <span>Google Sheet Tracker</span>
+ <span id="dateQuotedDisplay" style="font-size:0.75rem; color: var(--text-muted);">Date: 2026-11-26</span>
+ </div>
+ <div class="sync-status" id="syncStatus"></div>
+ <div class="tracker-actions">
+ <button class="btn" id="copyRowBtn" style="font-size: 0.75rem; padding: 4px 10px;">Copy Active Row</button>
+ <button class="btn" id="copyAllBtn" style="font-size: 0.75rem; padding: 4px 10px;">Copy Full Table</button>
+ </div>
+ <div class="tracker-table-container">
+ <table id="trackerTable">
+ <thead>
+ <tr>
+ <th>Chapter</th>
+ <th>Total V</th>
+ <th>Best Time</th>
+ <th>Total Runs</th>
+ <th>Random Sec/V</th>
+ <th>Random Time</th>
+ <th>Forward / Backward Info</th>
+ </tr>
+ </thead>
+ <tbody id="trackerTableBody">
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Club 500 Info Modal -->
+ <div class="modal-overlay" id="club500Modal">
+ <div class="modal-card">
+ <div class="modal-header">
+ <h2>Club 500 Mode Active</h2>
+ <button class="btn btn-secondary" id="closeClub500Btn" style="padding: 4px 12px; min-height: 32px;">Close</button>
+ </div>
+ <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+ Club 500 mode is loaded with your 499 custom verses spanning John 1 through John 21. When you select <strong>Club 500</strong> under <em>Source Mode</em>, your session will pull exclusively from your custom curated list!
+ </p>
+ </div>
+ </div>
+
+ <!-- Response Time Analytics & Graph Modal -->
+ <div class="modal-overlay" id="statsModal">
+ <div class="modal-card">
+ <div class="modal-header">
+ <h2>Verse Response Speed &amp; Pacing Graph</h2>
+ <button class="btn btn-secondary" id="closeStatsBtn" style="padding: 4px 12px; min-height: 32px;">Close</button>
+ </div>
+ <div id="statsEmptyMsg" style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 20px 0;">
+ Complete or progress through a non-sequential round to record per-verse reaction times!
+ </div>
+ <div id="statsContent" style="display: none; flex-direction: column; gap: 14px;">
+ <div class="stats-grid">
+ <div class="stat-box">
+ <div class="stat-box-label">Average Speed</div>
+ <div class="stat-box-val" id="statAvgSpeed">-</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-box-label">First Half Avg</div>
+ <div class="stat-box-val" id="statFirstHalf">-</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-box-label">Second Half Avg</div>
+ <div class="stat-box-val" id="statSecondHalf">-</div>
+ </div>
+ <div class="stat-box">
+ <div class="stat-box-label">Slowest Verse</div>
+ <div class="stat-box-val" id="statSlowestVerse" style="color: var(--warning);">-</div>
+ </div>
+ </div>
+ <div class="pacing-insight" id="pacingInsightText"></div>
+ <div class="chart-container">
+ <canvas id="timingChartCanvas"></canvas>
+ </div>
+ <div>
+ <div style="font-size: 0.80rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Top 5 Slowest Verses (Longest Recall Time)</div>
+ <div class="slowest-list" id="slowestVersesList"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzTtnlnaE_Ps6_4m-0uZqryHS5sQWgc020Npj2nLGOoaTRCOTrCzhDQw9xl8cbLOYLj/exec";
+
+ const chapterVerses = {
+ 1: 51, 2: 25, 3: 36, 4: 54, 5: 47, 6: 71, 7: 53, 8: 59, 9: 41, 10: 42,
+ 11: 57, 12: 50, 13: 38, 14: 31, 15: 27, 16: 33, 17: 26, 18: 40,
+ 19: 42, 20: 31, 21: 25
+ };
+
+ const club500Verses = {
+ 1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 23, 24, 25, 26, 27, 29, 30, 33, 36, 45, 47, 48, 49, 50, 51],
+ 2: [1, 2, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+ 3: [3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
+ 4: [9, 10, 11, 12, 13, 14, 21, 22, 23, 24, 25, 26, 32, 33, 34, 35, 36, 42, 48, 49, 50, 53, 54],
+ 5: [6, 7, 8, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 36, 38, 39, 40, 41, 42, 43, 44, 45, 46],
+ 6: [11, 12, 13, 14, 15, 19, 20, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 44, 45, 46, 47, 48, 51, 53, 54, 61, 62, 63, 68, 69],
+ 7: [2, 3, 7, 8, 15, 16, 17, 18, 23, 24, 28, 29, 33, 37, 38, 39, 40, 41, 42, 50, 51],
+ 8: [7, 12, 13, 14, 15, 16, 17, 18, 24, 28, 29, 31, 32, 33, 34, 35, 36, 41, 42, 44, 50, 51, 52, 53, 54, 57, 58, 59],
+ 9: [3, 4, 5, 6, 7, 11, 16, 22, 23, 24, 25, 31, 32, 33, 38, 39],
+ 10: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 22, 23, 27, 28, 29, 30, 31, 32, 33, 38],
+ 11: [3, 4, 5, 21, 22, 23, 24, 25, 26, 27, 33, 34, 36, 40, 45, 50, 51, 52, 53, 57],
+ 12: [3, 4, 5, 6, 7, 8, 12, 13, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 36, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50],
+ 13: [1, 3, 4, 5, 6, 7, 8, 10, 13, 14, 16, 20, 24, 25, 26, 31, 32, 34, 35, 36, 37, 38],
+ 14: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23, 24, 26, 27, 28, 29, 30, 31],
+ 15: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27],
+ 16: [1, 2, 7, 8, 9, 10, 11, 12, 13, 16, 20, 21, 22, 23, 24, 25, 26, 27, 28, 33],
+ 17: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26],
+ 18: [1, 6, 11, 14, 15, 16, 17, 20, 25, 26, 27, 28, 29, 33, 34, 35, 36, 37],
+ 19: [1, 6, 7, 8, 9, 10, 11, 12, 17, 18, 19, 23, 24, 25, 26, 27, 28, 30, 31, 36, 37, 38, 39, 40],
+ 20: [1, 2, 6, 7, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31],
+ 21: [2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19, 24, 25]
+ };
+
+ let trackerData = {};
+ const savedTracker = localStorage.getItem('john_quizzing_tracker_friend_v1');
+ if (savedTracker) {
+ try { trackerData = JSON.parse(savedTracker); } catch(e) { console.error("Error loading local storage", e); }
+ }
+
+ function ensureModeKeys(obj) {
+ const defaultModes = {
+ random: { secv: '-', time: '-' },
+ forward: { secv: '-', time: '-' },
+ backward: { secv: '-', time: '-' },
+ crossforward: { secv: '-', time: '-' },
+ evenodd: { secv: '-', time: '-' },
+ fives: { secv: '-', time: '-' },
+ firstlast: { secv: '-', time: '-' }
+ };
+ if (!obj.modes) obj.modes = {};
+ for (let k in defaultModes) {
+ if (!obj.modes[k]) obj.modes[k] = { ...defaultModes[k] };
+ }
+ }
+
+ if (Object.keys(trackerData).length === 0) {
+ for (let c = 1; c <= 21; c++) {
+ let totalV = (c === 5) ? 46 : chapterVerses[c];
+ trackerData[c] = {
+ totalV: totalV,
+ bestTime: '-',
+ runs: 0,
+ modes: {}
+ };
+ ensureModeKeys(trackerData[c]);
+ }
+ } else {
+ for (let c = 1; c <= 21; c++) {
+ if (trackerData[c]) ensureModeKeys(trackerData[c]);
+ }
+ }
+
+ function saveTrackerToLocalStorage() {
+ localStorage.setItem('john_quizzing_tracker_friend_v1', JSON.stringify(trackerData));
+ }
+
+ let basePool = [];
+ let mistakeQueue = [];
+ let activePool = [];
+ let currentIndex = 0;
+ let hasStartedRound = false;
+ let hasAddedSlowRevisit = false;
+ let currentMistakes = [];
+ let chapterChanged = false;
+ let isBatchMode = false;
+ let batchState = 0;
+
+ let verseTimings = [];
+ let lastVerseTimestamp = null;
+
+ let baseRoundStartTime = 0;
+ let baseRoundElapsedMs = 0;
+ let timerInterval = null;
+ let isRunning = false;
+
+ const sourceModeSelect = document.getElementById('sourceMode');
+ const startChapterSelect = document.getElementById('startChapter');
+ const endChapterSelect = document.getElementById('endChapter');
+ const reviewTypeSelect = document.getElementById('reviewType');
+ const prevVerseBox = document.getElementById('prevVerseBox');
+ const nextVerseBox = document.getElementById('nextVerseBox');
+ const prevVerseDisplay = document.getElementById('prevVerseDisplay');
+ const nextVerseDisplay = document.getElementById('nextVerseDisplay');
+ const reviewBadge = document.getElementById('reviewBadge');
+ const verseDisplay = document.getElementById('verseDisplay');
+ const subVerseInfo = document.getElementById('subVerseInfo');
+ const generateBtn = document.getElementById('generateBtn');
+ const mistakeBtn = document.getElementById('mistakeBtn');
+ const resetBtn = document.getElementById('resetBtn');
+ const stopwatchDisplay = document.getElementById('stopwatchDisplay');
+ const paceDisplay = document.getElementById('paceDisplay');
+ const swToggleBtn = document.getElementById('swToggleBtn');
+ const swResetBtn = document.getElementById('swResetBtn');
+ const trackerTableBody = document.getElementById('trackerTableBody');
+ const dateQuotedDisplay = document.getElementById('dateQuotedDisplay');
+ const syncStatus = document.getElementById('syncStatus');
+
+ const rightPanel = document.getElementById('rightPanel');
+ const toggleRightPanelBtn = document.getElementById('toggleRightPanelBtn');
+
+ const mistakesPanel = document.getElementById('mistakesPanel');
+ const mistakesList = document.getElementById('mistakesList');
+ const mistakeCount = document.getElementById('mistakeCount');
+ const copyMistakesBtn = document.getElementById('copyMistakesBtn');
+
+ const openClub500Btn = document.getElementById('openClub500Btn');
+ const club500Modal = document.getElementById('club500Modal');
+ const closeClub500Btn = document.getElementById('closeClub500Btn');
+
+ const viewStatsBtn = document.getElementById('viewStatsBtn');
+ const statsModal = document.getElementById('statsModal');
+ const closeStatsBtn = document.getElementById('closeStatsBtn');
+
+ const todayStr = new Date().toISOString().split('T')[0];
+ dateQuotedDisplay.textContent = "Date Quoted: " + todayStr;
+
+ toggleRightPanelBtn.addEventListener('click', () => {
+ rightPanel.classList.toggle('hidden');
+ toggleRightPanelBtn.textContent = rightPanel.classList.contains('hidden') ? "Show Panel" : "Hide Panel";
+ });
+
+ openClub500Btn.addEventListener('click', () => club500Modal.classList.add('open'));
+ closeClub500Btn.addEventListener('click', () => club500Modal.classList.remove('open'));
+ club500Modal.addEventListener('click', (e) => {
+ if (e.target === club500Modal) club500Modal.classList.remove('open');
+ });
+
+ function populateDropdowns() {
+ endChapterSelect.value = "1";
+ }
+
+ function renderTrackerTable() {
+ trackerTableBody.innerHTML = '';
+ for (let c = 1; c <= 21; c++) {
+ let rowData = trackerData[c];
+ let tr = document.createElement('tr');
+ tr.innerHTML = '<td><strong>John ' + c + '</strong></td>' +
+ '<td>' + rowData.totalV + '</td>' +
+ '<td>' + rowData.bestTime + '</td>' +
+ '<td>' + rowData.runs + '</td>' +
+ '<td>' + rowData.modes.random.secv + '</td>' +
+ '<td>' + rowData.modes.random.time + '</td>' +
+ '<td>Fwd: ' + rowData.modes.forward.time + ' | Bwd: ' + rowData.modes.backward.time + '</td>';
+ trackerTableBody.appendChild(tr);
+ }
+ }
+
+ function renderMistakes() {
+ mistakeCount.textContent = currentMistakes.length;
+ mistakesList.innerHTML = '';
+ if (currentMistakes.length === 0) {
+ mistakesPanel.classList.add('hidden');
+ return;
+ }
+ mistakesPanel.classList.remove('hidden');
+ currentMistakes.forEach((verseStr, idx) => {
+ let li = document.createElement('li');
+ li.innerHTML = '<span>' + verseStr + '</span><span style="font-size:0.75rem; color:var(--text-muted);">#' + (idx + 1) + '</span>';
+ mistakesList.appendChild(li);
+ });
+ }
+
+ function clearMistakes() {
+ currentMistakes = [];
+ renderMistakes();
+ }
+
+ function markCurrentVerseMistake() {
+ if (isBatchMode) {
+ let startC = parseInt(startChapterSelect.value);
+ let endC = parseInt(endChapterSelect.value);
+ let rangeLabel = startC === endC ? "John " + startC + " (Full Range)" : "John " + startC + "-" + endC + " (Full Range)";
+ if (!currentMistakes.includes(rangeLabel)) {
+ currentMistakes.push(rangeLabel);
+ renderMistakes();
+ }
+ } else {
+ if (activePool.length === 0 || currentIndex >= activePool.length) return;
+ let item = activePool[currentIndex];
+ let verseRef = item.chapter + ":" + item.verse;
+ if (!currentMistakes.includes(verseRef)) {
+ currentMistakes.push(verseRef);
+ renderMistakes();
+ if (!mistakeQueue.some(v => v.chapter === item.chapter && v.verse === item.verse)) {
+ mistakeQueue.push({ chapter: item.chapter, verse: item.verse, tag: 'mistake' });
+ }
+ }
+ }
+ verseDisplay.classList.add('mistake-flash');
+ setTimeout(() => verseDisplay.classList.remove('mistake-flash'), 180);
+ }
+
+ function buildVersePool() {
+ let startC = parseInt(startChapterSelect.value);
+ let endC = parseInt(endChapterSelect.value);
+ if (endC < startC) endC = startC;
+ endChapterSelect.value = endC;
+
+ let mode = sourceModeSelect.value;
+ let type = reviewTypeSelect.value;
+ isBatchMode = (type === 'forward' || type === 'backward');
+ let rawVerses = [];
+
+ for (let c = startC; c <= endC; c++) {
+ let allowedVerses = (mode === 'club500') ? club500Verses[c] : null;
+ let maxV = chapterVerses[c];
+ for (let v = 1; v <= maxV; v++) {
+ if (c === 5 && v === 4) continue;
+ if (mode === 'club500' && (!allowedVerses || !allowedVerses.includes(v))) {
+ continue;
+ }
+ rawVerses.push({ chapter: c, verse: v });
+ }
+ }
+
+ if (type === 'random') {
+ basePool = [...rawVerses];
+ for (let i = basePool.length - 1; i > 0; i--) {
+ let j = Math.floor(Math.random() * (i + 1));
+ [basePool[i], basePool[j]] = [basePool[j], basePool[i]];
+ }
+ } else if (type === 'forward') {
+ basePool = [...rawVerses];
+ } else if (type === 'backward') {
+ basePool = [...rawVerses].reverse();
+ } else if (type === 'crossforward') {
+ let pool = [];
+ let maxVersesInRange = 0;
+ for (let c = startC; c <= endC; c++) {
+ if (chapterVerses[c] > maxVersesInRange) maxVersesInRange = chapterVerses[c];
+ }
+ for (let v = 1; v <= maxVersesInRange; v++) {
+ for (let c = startC; c <= endC; c++) {
+ if (v <= chapterVerses[c]) {
+ if (c === 5 && v === 4) continue;
+ if (mode === 'club500' && (!club500Verses[c] || !club500Verses[c].includes(v))) continue;
+ pool.push({ chapter: c, verse: v });
+ }
+ }
+ }
+ basePool = pool;
+ } else if (type === 'evenodd') {
+ let oddVerses = rawVerses.filter(item => item.verse % 2 !== 0);
+ let evenVerses = rawVerses.filter(item => item.verse % 2 === 0);
+ basePool = [...oddVerses, ...evenVerses];
+ } else if (type === 'fives') {
+ let pool = [];
+ let n = rawVerses.length;
+ for (let offset = 0; offset < 5; offset++) {
+ for (let i = offset; i < n; i += 5) {
+ pool.push(rawVerses[i]);
+ }
+ }
+ basePool = pool;
+ } else if (type === 'firstlast') {
+ let pool = [];
+ let left = 0;
+ let right = rawVerses.length - 1;
+ while (left <= right) {
+ if (left === right) {
+ pool.push(rawVerses[left]);
+ break;
+ }
+ pool.push(rawVerses[left]);
+ pool.push(rawVerses[right]);
+ left++;
+ right--;
+ }
+ basePool = pool;
+ }
+
+ mistakeQueue = [];
+ activePool = [...basePool];
+ currentIndex = 0;
+ batchState = 0;
+ hasStartedRound = false;
+ hasAddedSlowRevisit = false;
+ verseTimings = [];
+ lastVerseTimestamp = null;
+ updateDisplay();
+ }
+
+ function buildEndOfRoundRevisitQueue() {
+ let finalRevisit = [...mistakeQueue];
+ const seenRefs = new Set(finalRevisit.map(v => v.chapter + ":" + v.verse));
+
+ const baseTimings = verseTimings.filter(t => !t.isExtraReview);
+ if (baseTimings.length > 0) {
+ const sortedBySlowest = [...baseTimings].sort((a, b) => b.durationSec - a.durationSec);
+ const top10Count = Math.max(1, Math.ceil(baseTimings.length * 0.10));
+ const top10Set = new Set(sortedBySlowest.slice(0, top10Count).map(t => t.verseRef));
+
+ baseTimings.forEach(t => {
+ if (t.durationSec > 20 || top10Set.has(t.verseRef)) {
+ if (!seenRefs.has(t.verseRef)) {
+ seenRefs.add(t.verseRef);
+ const reason = t.durationSec > 20 ? 'over20s' : 'slow10';
+ finalRevisit.push({
+ chapter: t.chapter,
+ verse: t.verse,
+ tag: reason,
+ durationSec: t.durationSec
+ });
+ }
+ }
+ });
+ }
+ return finalRevisit;
+ }
+
+ function updateDisplay() {
+ reviewBadge.className = 'review-badge';
+
+ if (activePool.length === 0) {
+ prevVerseBox.style.visibility = 'hidden';
+ nextVerseBox.style.visibility = 'hidden';
+ verseDisplay.textContent = "Ready";
+ subVerseInfo.textContent = "Click Next to start";
+ return;
+ }
+
+ if (isBatchMode) {
+ prevVerseBox.style.visibility = 'hidden';
+ nextVerseBox.style.visibility = 'hidden';
+
+ let startC = parseInt(startChapterSelect.value);
+ let endC = parseInt(endChapterSelect.value);
+ let rangeStr = startC === endC ? "John " + startC : "John " + startC + "-" + endC;
+ let typeName = reviewTypeSelect.value === 'forward' ? 'Forward' : 'Backward';
+
+ if (batchState === 0) {
+ verseDisplay.textContent = rangeStr;
+ subVerseInfo.textContent = typeName + " Review (" + activePool.length + " verses) - Press Next to Start";
+ } else if (batchState === 1) {
+ verseDisplay.textContent = rangeStr;
+ subVerseInfo.textContent = typeName + " Review in Progress... Press Next when Finished";
+ } else {
+ verseDisplay.textContent = "Done!";
+ subVerseInfo.textContent = typeName + " Review completed (" + activePool.length + " verses)!";
+ }
+ } else {
+ prevVerseBox.style.visibility = 'visible';
+ nextVerseBox.style.visibility = 'visible';
+
+ if (currentIndex > 0 && currentIndex - 1 < activePool.length) {
+ let prevItem = activePool[currentIndex - 1];
+ prevVerseDisplay.textContent = prevItem.chapter + ":" + prevItem.verse;
+ } else {
+ prevVerseDisplay.textContent = "-";
+ }
+
+ if (currentIndex >= activePool.length) {
+ verseDisplay.textContent = "Done!";
+ nextVerseDisplay.textContent = "-";
+ subVerseInfo.textContent = "All " + activePool.length + " verses completed! View Response Graph for pacing.";
+ stopStopwatch();
+ recordSessionResults();
+ return;
+ }
+
+ let item = activePool[currentIndex];
+ let isExtraReview = currentIndex >= basePool.length;
+ if (isExtraReview) {
+ if (item.tag === 'mistake') {
+ reviewBadge.textContent = "Mistake Review";
+ reviewBadge.classList.add('visible', 'mistake');
+ } else if (item.tag === 'over20s') {
+ reviewBadge.textContent = "Slow Recall (>20s: " + item.durationSec.toFixed(1) + "s)";
+ reviewBadge.classList.add('visible', 'slow');
+ } else {
+ reviewBadge.textContent = "Top 10% Slowest (" + item.durationSec.toFixed(1) + "s)";
+ reviewBadge.classList.add('visible', 'slow');
+ }
+ }
+ verseDisplay.textContent = item.chapter + ":" + item.verse;
+
+ if (currentIndex + 1 < activePool.length) {
+ let nextItem = activePool[currentIndex + 1];
+ nextVerseDisplay.textContent = nextItem.chapter + ":" + nextItem.verse;
+ } else if (currentIndex + 1 === basePool.length && mistakeQueue.length > 0) {
+ nextVerseDisplay.textContent = mistakeQueue[0].chapter + ":" + mistakeQueue[0].verse;
+ } else if (currentIndex + 1 === basePool.length && basePool.length > 1) {
+ nextVerseDisplay.textContent = "Review";
+ } else {
+ nextVerseDisplay.textContent = "Finish";
+ }
+
+ let modeExtra = "";
+ if (reviewTypeSelect.value === 'evenodd' && !isExtraReview) {
+ modeExtra = item.verse % 2 !== 0 ? " | Odd Pass" : " | Even Pass";
+ }
+ subVerseInfo.textContent = "Progress: " + (currentIndex + 1) + " / " + activePool.length + " verses" + modeExtra;
+ }
+ }
+
+ function startStopwatch() {
+ if (isRunning) return;
+ isRunning = true;
+ baseRoundStartTime = Date.now() - baseRoundElapsedMs;
+ if (!isBatchMode && lastVerseTimestamp === null) {
+ lastVerseTimestamp = Date.now();
+ }
+ timerInterval = setInterval(() => {
+ if (currentIndex <= basePool.length) {
+ baseRoundElapsedMs = Date.now() - baseRoundStartTime;
+ }
+ stopwatchDisplay.textContent = formatTime(baseRoundElapsedMs);
+ 
+ let activeCompletedCount = Math.min(currentIndex, basePool.length);
+ let elapsedSec = baseRoundElapsedMs / 1000;
+ if (elapsedSec > 0 && activeCompletedCount > 0) {
+ let currentPace = (activeCompletedCount / elapsedSec).toFixed(2);
+ paceDisplay.textContent = currentPace + " verses / sec";
+ } else {
+ paceDisplay.textContent = "0.00 verses / sec";
+ }
+ }, 30);
+ swToggleBtn.textContent = "Stop Clock (N)";
+ }
+
+ function stopStopwatch() {
+ if (!isRunning) return;
+ isRunning = false;
+ clearInterval(timerInterval);
+ swToggleBtn.textContent = "Start Clock (N)";
+ }
+
+ function toggleStopwatch() {
+ if (isRunning) stopStopwatch();
+ else startStopwatch();
+ }
+
+ function resetStopwatch() {
+ stopStopwatch();
+ baseRoundElapsedMs = 0;
+ lastVerseTimestamp = null;
+ stopwatchDisplay.textContent = "00:00.000";
+ paceDisplay.textContent = "0.00 verses / sec";
+ }
+
+ function formatTime(ms) {
+ let totalSec = ms / 1000;
+ let mins = Math.floor(totalSec / 60);
+ let secs = (totalSec % 60).toFixed(3);
+ if (secs < 10) secs = "0" + secs;
+ let minStr = mins < 10 ? "0" + mins : mins;
+ return minStr + ":" + secs;
+ }
+
+ function recordSessionResults() {
+ let startC = parseInt(startChapterSelect.value);
+ let endC = parseInt(endChapterSelect.value);
+ let totalV = basePool.length;
+ let totalSeconds = baseRoundElapsedMs / 1000;
+ if (totalSeconds <= 0 || totalV === 0) return;
+
+ let secPerVerse = (totalSeconds / totalV).toFixed(3) + "s/v";
+ let timeFormatted = formatTime(baseRoundElapsedMs);
+ let versesPerSec = (totalV / totalSeconds).toFixed(3);
+
+ let type = reviewTypeSelect.value;
+ let targetC = startC;
+ let chapterRangeStr = startC === endC ? "John " + startC : "John " + startC + "-" + endC;
+ if (sourceModeSelect.value === 'club500') {
+ chapterRangeStr += " (Club 500)";
+ }
+
+ let allTimingsPayload = verseTimings
+ .filter(t => !t.isExtraReview)
+ .map(t => ({ verseRef: t.verseRef, durationSec: t.durationSec }));
+
+ let slowVersesPayload = verseTimings
+ .filter(t => !t.isExtraReview && t.durationSec > 20)
+ .map(t => ({ verseRef: t.verseRef, durationSec: t.durationSec.toFixed(2) }));
+
+ if (trackerData[targetC]) {
+ ensureModeKeys(trackerData[targetC]);
+ trackerData[targetC].runs++;
+ if (trackerData[targetC].modes[type]) {
+ trackerData[targetC].modes[type].secv = secPerVerse;
+ trackerData[targetC].modes[type].time = timeFormatted;
+ }
+ 
+ let currentBest = trackerData[targetC].bestTime;
+ if (currentBest === '-' || totalSeconds < parseTimeToSeconds(currentBest)) {
+ trackerData[targetC].bestTime = timeFormatted;
+ }
+ saveTrackerToLocalStorage();
+ renderTrackerTable();
+ }
+
+ syncStatus.textContent = "Syncing to Google Sheet...";
+ let payload = {
+ chapterRange: chapterRangeStr,
+ totalVerses: totalV,
+ reviewType: type,
+ totalTimeSeconds: totalSeconds.toFixed(3),
+ secPerVerse: secPerVerse,
+ versesPerSec: versesPerSec,
+ slowVerses: slowVersesPayload,
+ allVerseTimings: allTimingsPayload
+ };
+
+ fetch(WEB_APP_URL, {
+ method: "POST",
+ mode: "no-cors",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify(payload)
+ }).then(() => {
+ syncStatus.textContent = "Saved to Google Sheet successfully!";
+ setTimeout(() => { syncStatus.textContent = ""; }, 4000);
+ }).catch(err => {
+ console.error("Sync error:", err);
+ syncStatus.textContent = "Saved locally, but cloud sync failed.";
+ });
+ }
+
+ function parseTimeToSeconds(timeStr) {
+ let parts = timeStr.split(':');
+ if (parts.length !== 2) return 999999;
+ return parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
+ }
+
+ function generateNext() {
+ if (chapterChanged) {
+ clearMistakes();
+ chapterChanged = false;
+ }
+
+ if (activePool.length === 0) {
+ buildVersePool();
+ resetStopwatch();
+ }
+
+ if (isBatchMode) {
+ if (batchState === 0) {
+ batchState = 1;
+ resetStopwatch();
+ startStopwatch();
+ updateDisplay();
+ } else if (batchState === 1) {
+ batchState = 2;
+ stopStopwatch();
+ updateDisplay();
+ recordSessionResults();
+ } else {
+ buildVersePool();
+ resetStopwatch();
+ batchState = 1;
+ startStopwatch();
+ updateDisplay();
+ }
+ } else {
+ if (currentIndex >= activePool.length) {
+ buildVersePool();
+ resetStopwatch();
+ }
+
+ const now = Date.now();
+
+ if (!hasStartedRound) {
+ hasStartedRound = true;
+ resetStopwatch();
+ startStopwatch();
+ lastVerseTimestamp = now;
+ } else {
+ if (!isRunning && currentIndex < basePool.length) {
+ startStopwatch();
+ }
+ if (lastVerseTimestamp !== null) {
+ let durationSec = (now - lastVerseTimestamp) / 1000;
+ let completedItem = activePool[currentIndex - 1];
+ if (completedItem) {
+ verseTimings.push({
+ chapter: completedItem.chapter,
+ verse: completedItem.verse,
+ verseRef: completedItem.chapter + ":" + completedItem.verse,
+ durationSec: durationSec,
+ positionIndex: currentIndex,
+ isExtraReview: (currentIndex - 1) >= basePool.length
+ });
+ }
+ }
+ lastVerseTimestamp = now;
+ }
+
+ currentIndex++;
+
+ if (currentIndex === basePool.length) {
+ stopStopwatch();
+ }
+
+ if (currentIndex === basePool.length && !hasAddedSlowRevisit) {
+ hasAddedSlowRevisit = true;
+ const revisitItems = buildEndOfRoundRevisitQueue();
+ if (revisitItems.length > 0) {
+ activePool = [...basePool, ...revisitItems];
+ }
+ }
+
+ updateDisplay();
+ }
+
+ verseDisplay.classList.add('pop');
+ setTimeout(() => verseDisplay.classList.remove('pop'), 100);
+ }
+
+ function openStatsModal() {
+ statsModal.classList.add('open');
+ const emptyMsg = document.getElementById('statsEmptyMsg');
+ const statsContent = document.getElementById('statsContent');
+
+ const displayTimings = verseTimings.filter(t => !t.isExtraReview);
+
+ if (isBatchMode || displayTimings.length === 0) {
+ emptyMsg.style.display = 'block';
+ statsContent.style.display = 'none';
+ return;
+ }
+
+ emptyMsg.style.display = 'none';
+ statsContent.style.display = 'flex';
+
+ const totalTime = displayTimings.reduce((acc, v) => acc + v.durationSec, 0);
+ const avgSpeed = totalTime / displayTimings.length;
+
+ const mid = Math.ceil(displayTimings.length / 2);
+ const firstHalf = displayTimings.slice(0, mid);
+ const secondHalf = displayTimings.slice(mid);
+
+ const firstHalfAvg = firstHalf.reduce((acc, v) => acc + v.durationSec, 0) / firstHalf.length;
+ const secondHalfAvg = secondHalf.length > 0
+ ? secondHalf.reduce((acc, v) => acc + v.durationSec, 0) / secondHalf.length
+ : firstHalfAvg;
+
+ const sortedBySlowest = [...displayTimings].sort((a, b) => b.durationSec - a.durationSec);
+ const slowest = sortedBySlowest[0];
+
+ document.getElementById('statAvgSpeed').textContent = avgSpeed.toFixed(2) + "s";
+ document.getElementById('statFirstHalf').textContent = firstHalfAvg.toFixed(2) + "s";
+ document.getElementById('statSecondHalf').textContent = secondHalfAvg.toFixed(2) + "s";
+ document.getElementById('statSlowestVerse').textContent = slowest.verseRef + " (" + slowest.durationSec.toFixed(2) + "s)";
+
+ const insightBox = document.getElementById('pacingInsightText');
+ if (displayTimings.length < 2) {
+ insightBox.innerHTML = "<strong>Pacing Note:</strong> Keep advancing through more verses to compare your early-round vs. late-round speed!";
+ } else {
+ const diff = secondHalfAvg - firstHalfAvg;
+ const pct = firstHalfAvg > 0 ? Math.abs((diff / firstHalfAvg) * 100).toFixed(0) : 0;
+ if (diff > 0.15) {
+ insightBox.innerHTML = "<strong>Pacing Trend:</strong> You slowed down by <strong>" + diff.toFixed(2) + "s per verse (" + pct + "%)</strong> in the second half of your round (" + firstHalfAvg.toFixed(2) + "s early vs. " + secondHalfAvg.toFixed(2) + "s late).";
+ } else if (diff < -0.15) {
+ insightBox.innerHTML = "<strong>Pacing Trend:</strong> You sped up by <strong>" + Math.abs(diff).toFixed(2) + "s per verse (" + pct + "%)</strong> near the end of your round (" + firstHalfAvg.toFixed(2) + "s early vs. " + secondHalfAvg.toFixed(2) + "s late).";
+ } else {
+ insightBox.innerHTML = "<strong>Pacing Trend:</strong> Your recall speed stayed steady from beginning to end (" + firstHalfAvg.toFixed(2) + "s early vs. " + secondHalfAvg.toFixed(2) + "s late).";
+ }
+ }
+
+ const slowestList = document.getElementById('slowestVersesList');
+ slowestList.innerHTML = '';
+ sortedBySlowest.slice(0, 5).forEach((item, idx) => {
+ const pill = document.createElement('div');
+ pill.className = 'slowest-pill';
+ const over20Tag = item.durationSec > 20 ? " (>20s)" : "";
+ pill.textContent = "#" + (idx + 1) + "  " + item.verseRef + " — " + item.durationSec.toFixed(2) + "s" + over20Tag;
+ slowestList.appendChild(pill);
+ });
+
+ drawTimingChart(displayTimings, avgSpeed);
+ }
+
+ function drawTimingChart(data, avgSpeed) {
+ const canvas = document.getElementById('timingChartCanvas');
+ const ctx = canvas.getContext('2d');
+ const dpr = window.devicePixelRatio || 1;
+ const displayWidth = Math.max(canvas.parentElement.clientWidth - 24, data.length * 24, 320);
+ const displayHeight = 230;
+
+ canvas.style.width = displayWidth + 'px';
+ canvas.style.height = displayHeight + 'px';
+ canvas.width = displayWidth * dpr;
+ canvas.height = displayHeight * dpr;
+ ctx.scale(dpr, dpr);
+
+ ctx.clearRect(0, 0, displayWidth, displayHeight);
+
+ const padLeft = 42;
+ const padRight = 16;
+ const padTop = 20;
+ const padBottom = 38;
+ const chartW = displayWidth - padLeft - padRight;
+ const chartH = displayHeight - padTop - padBottom;
+
+ const maxVal = Math.max(...data.map(d => d.durationSec), avgSpeed * 1.2, 1);
+
+ ctx.strokeStyle = '#334155';
+ ctx.lineWidth = 1;
+ ctx.fillStyle = '#94a3b8';
+ ctx.font = '11px system-ui, sans-serif';
+ ctx.textAlign = 'right';
+
+ const steps = 4;
+ for (let i = 0; i <= steps; i++) {
+ const val = (maxVal / steps) * i;
+ const y = padTop + chartH - (val / maxVal) * chartH;
+ ctx.beginPath();
+ ctx.moveTo(padLeft, y);
+ ctx.lineTo(padLeft + chartW, y);
+ ctx.stroke();
+ ctx.fillText(val.toFixed(1) + 's', padLeft - 6, y + 4);
+ }
+
+ const sorted = [...data].sort((a, b) => b.durationSec - a.durationSec);
+ const top10Count = Math.max(1, Math.ceil(data.length * 0.10));
+ const top10Cutoff = sorted[top10Count - 1].durationSec;
+
+ const slotW = chartW / data.length;
+ const barW = Math.max(4, Math.min(28, slotW * 0.65));
+
+ data.forEach((d, i) => {
+ const barH = (d.durationSec / maxVal) * chartH;
+ const x = padLeft + i * slotW + (slotW - barW) / 2;
+ const y = padTop + chartH - barH;
+
+ if (d.durationSec > 20) {
+ ctx.fillStyle = '#ef4444';
+ } else if (d.durationSec >= top10Cutoff) {
+ ctx.fillStyle = '#a855f7';
+ } else {
+ ctx.fillStyle = '#38bdf8';
+ }
+
+ ctx.beginPath();
+ ctx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
+ ctx.fill();
+
+ const labelStep = data.length > 25 ? Math.ceil(data.length / 18) : 1;
+ if (i % labelStep === 0) {
+ ctx.save();
+ ctx.fillStyle = '#94a3b8';
+ ctx.font = '10px system-ui, sans-serif';
+ ctx.textAlign = 'center';
+ ctx.fillText(d.verseRef, x + barW / 2, padTop + chartH + 16);
+ ctx.restore();
+ }
+ });
+
+ const avgY = padTop + chartH - (avgSpeed / maxVal) * chartH;
+ ctx.save();
+ ctx.strokeStyle = '#22c55e';
+ ctx.lineWidth = 1.5;
+ ctx.setLineDash([5, 4]);
+ ctx.beginPath();
+ ctx.moveTo(padLeft, avgY);
+ ctx.lineTo(padLeft + chartW, avgY);
+ ctx.stroke();
+ ctx.fillStyle = '#22c55e';
+ ctx.font = 'bold 10px system-ui, sans-serif';
+ ctx.textAlign = 'left';
+ ctx.fillText('Avg: ' + avgSpeed.toFixed(2) + 's', padLeft + 6, avgY - 5);
+ ctx.restore();
+ }
+
+ viewStatsBtn.addEventListener('click', openStatsModal);
+ closeStatsBtn.addEventListener('click', () => statsModal.classList.remove('open'));
+ statsModal.addEventListener('click', (e) => {
+ if (e.target === statsModal) statsModal.classList.remove('open');
+ });
+
+ generateBtn.addEventListener('click', generateNext);
+ mistakeBtn.addEventListener('click', markCurrentVerseMistake);
+ swToggleBtn.addEventListener('click', toggleStopwatch);
+ swResetBtn.addEventListener('click', resetStopwatch);
+
+ resetBtn.addEventListener('click', () => {
+ resetStopwatch();
+ buildVersePool();
+ });
+
+ sourceModeSelect.addEventListener('change', () => {
+ chapterChanged = true;
+ resetStopwatch();
+ buildVersePool();
+ });
+
+ startChapterSelect.addEventListener('change', () => {
+ if (parseInt(endChapterSelect.value) < parseInt(startChapterSelect.value)) {
+ endChapterSelect.value = startChapterSelect.value;
+ }
+ chapterChanged = true;
+ resetStopwatch();
+ buildVersePool();
+ });
+
+ endChapterSelect.addEventListener('change', () => {
+ chapterChanged = true;
+ resetStopwatch();
+ buildVersePool();
+ });
+
+ reviewTypeSelect.addEventListener('change', () => {
+ resetStopwatch();
+ buildVersePool();
+ });
+
+ document.addEventListener('keydown', (e) => {
+ if (statsModal.classList.contains('open') || club500Modal.classList.contains('open')) {
+ if (e.code === 'Escape') {
+ statsModal.classList.remove('open');
+ club500Modal.classList.remove('open');
+ }
+ return;
+ }
+
+ if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') {
+ if (e.code === 'Enter' && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
+ return;
+ }
+
+ if (e.code === 'Space') {
+ e.preventDefault();
+ generateNext();
+ } else if (e.code === 'KeyN') {
+ e.preventDefault();
+ toggleStopwatch();
+ } else if (e.code === 'KeyB') {
+ e.preventDefault();
+ markCurrentVerseMistake();
+ } else if (e.code === 'Enter') {
+ if (document.activeElement.tagName === 'SELECT') return;
+ e.preventDefault();
+ resetStopwatch();
+ buildVersePool();
+ }
+ });
+
+ copyMistakesBtn.addEventListener('click', () => {
+ if (currentMistakes.length === 0) return;
+ navigator.clipboard.writeText(currentMistakes.join(', '));
+ const origText = copyMistakesBtn.textContent;
+ copyMistakesBtn.textContent = "Copied!";
+ setTimeout(() => { copyMistakesBtn.textContent = origText; }, 1500);
+ });
+
+ document.getElementById('copyRowBtn').addEventListener('click', () => {
+ let c = startChapterSelect.value;
+ let row = trackerData[c];
+ let text = "John " + c + "\tTotal V: " + row.totalV + "\tBest: " + row.bestTime + "\tRuns: " + row.runs;
+ navigator.clipboard.writeText(text);
+ alert("Copied summary for John " + c + " to clipboard!");
+ });
+
+ document.getElementById('copyAllBtn').addEventListener('click', () => {
+ let text = "Chapter\tTotal V\tBest Time\tRuns\tRandom Sec/V\tRandom Time\tForward Time\tBackward Time\n";
+ for (let c = 1; c <= 21; c++) {
+ let r = trackerData[c];
+ text += "John " + c + "\t" + r.totalV + "\t" + r.bestTime + "\t" + r.runs + "\t" + r.modes.random.secv + "\t" + r.modes.random.time + "\t" + r.modes.forward.time + "\t" + r.modes.backward.time + "\n";
+ }
+ navigator.clipboard.writeText(text);
+ alert("Copied full tracker table to clipboard!");
+ });
+
+ window.addEventListener('DOMContentLoaded', () => {
+ populateDropdowns();
+ buildVersePool();
+ renderTrackerTable();
+ });
+ </script>
+</body>
+</html>
